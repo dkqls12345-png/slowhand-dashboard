@@ -325,3 +325,9 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .rm-chip.p-etc{border-left-color:#B6BEC9;background:#fff}
 .rm-chip.conflict{outline:2px solid var(--red);outline-offset:-1px}
 .rm-empty{color:#C3CAD3;padding-left:4px}
+
+/* ---- 모듈 추가·정리 모달: '내 화면 순서' 목록의 아이콘 크기 (크기 지정이 없으면 SVG 가 칸 가득 커져요) ---- */
+.layout-list li>svg,.drag-handle svg{width:20px;height:20px;flex:none}
+.layout-list li>svg{color:var(--primary)}
+.drag-handle{display:grid;place-items:center}
+.layout-list .grow{overflow-wrap:anywhere}
