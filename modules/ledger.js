@@ -30,6 +30,7 @@
       }).sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : b.id - a.id); });
       var shown = rows.slice(0, d.limit || 12);
       var cnt = {}; S.STATUS.forEach(function (s) { cnt[s] = 0; }); items.forEach(function (r) { if (cnt[r.status] != null) cnt[r.status]++; });
+      if (S.pendingAdd) editingId = null;   // 플로팅 버튼의 '상담 고객 추가'로 왔으면 수정 중이던 건 접고 새 입력 폼으로
       var edit = null; items.forEach(function (r) { if (editingId != null && r.id === editingId) edit = r; });
       var ex = edit || { date: ctx.today(), name: '', phone: '', addr: '', status: '수락대기', owner: '', budget: 0, quote: 0, price: 0, round: '', doneDate: '', startDate: '', callDone: false, cardSent: false, videoSent: false, asis: '', tobe: '', memo: '', size: '', channel: '' };
       function opt(list, sel, blank) { return (blank ? '<option value="">' + h(blank) + '</option>' : '') + list.map(function (s) { return '<option value="' + h(s) + '"' + (s === sel ? ' selected' : '') + '>' + h(s) + '</option>'; }).join(''); }
@@ -82,7 +83,12 @@
           '<div class="btn-row" style="justify-content:flex-start"><button class="btn primary small">' + (edit ? '수정 저장' : '추가') + '</button>' + (edit ? '<button type="button" class="btn small ghost" data-cancel>취소</button>' : '') + '</div></form></details>' +
         '<p class="data-note">' + (d.sample ? '지금 보이는 고객·연락처·주소·금액은 <b>모두 (예시) 더미</b>예요. ' : '') + '리드타임·상태 결과값은 시트 계산식 그대로 자동 계산해요(대면상담완료 고객만: 8일 미만 정상 · 14일 미만 주의 · 그 이상 경고). 입력한 내용은 이 브라우저에만 저장돼요. <b>실제 고객 정보는 공개 저장소 파일에 넣지 마세요.</b></p></div>';
 
-      var root = el.firstElementChild;   // 카드(el)는 다시 그려도 그대로라서, 이벤트는 매번 새로 만든 root 에 걸어요
+      var root = el.firstElementChild;
+      var openAdd = function () { var fw = el.querySelector('[data-formwrap]'); if (!fw) return; fw.open = true; if (fw.scrollIntoView) fw.scrollIntoView({ block: 'center' }); var nm = fw.querySelector('input[name=name]'); if (nm) nm.focus({ preventScroll: true }); };
+      if (S.pendingAdd) { S.pendingAdd = false; setTimeout(openAdd, 60); }
+      var onAdd = function () { if (editingId != null) { S.pendingAdd = true; ctx.rerender(); } else openAdd(); };
+      window.addEventListener('sh-ledger-add', onAdd);
+      ctx.onCleanup(function () { window.removeEventListener('sh-ledger-add', onAdd); });   // 카드(el)는 다시 그려도 그대로라서, 이벤트는 매번 새로 만든 root 에 걸어요
       function find(id) { var r = null; items.forEach(function (x) { if (String(x.id) === String(id)) r = x; }); return r; }
       function done() { d.sample = false; ctx.save(d); S.changed(); }
       root.addEventListener('toggle', function (e) { var dt = e.target; if (dt.dataset && dt.dataset.id) { if (dt.open) openIds[dt.dataset.id] = 1; else delete openIds[dt.dataset.id]; } }, true);
