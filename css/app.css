@@ -331,3 +331,11 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .layout-list li>svg{color:var(--primary)}
 .drag-handle{display:grid;place-items:center}
 .layout-list .grow{overflow-wrap:anywhere}
+
+/* ---- 아이콘 기본 크기 (근본 대책) ----
+ * 크기를 따로 정하지 않은 아이콘(예: 설정·백업의 '등록된 모듈' 목록)이 칸 가득 커지지 않도록,
+ * 모든 아이콘(svg.ico)에 기본 20px 을 주고 (:where 는 우선순위 0 이라 각 화면의 개별 크기 지정이 그대로 이겨요),
+ * 혹시 class 없이 들어온 svg 도 28px 이상으로는 커지지 못하게 막아요. */
+:where(svg.ico){width:20px;height:20px;flex:none}
+svg:not([width]){max-width:28px;max-height:28px}
+.list>li>svg.ico{color:var(--primary)}
