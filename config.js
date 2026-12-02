@@ -11,7 +11,7 @@
  * 화면에서 직접 하는 방법도 있어요: [모듈 추가] 버튼 → 추가·빼기·순서 바꾸기 (내 브라우저에만 저장).
  */
 window.DASHBOARD_CONFIG = {
-  version: 3,
+  version: 4,
 
   // 브라우저 탭 제목 (검색 결과에 보이는 제목은 index.html 의 <title> 을 고치세요)
   title: '슬로우핸드 대시보드 · 슬로우핸드 동탄점',
@@ -28,9 +28,15 @@ window.DASHBOARD_CONFIG = {
     // ── 오늘 ──
     { id: 'weather',   on: true,  size: 'full', settings: { place: 'dongtan' } },   // 지역: dongtan, seoul, suwon, pangyo, busan ...
 
-    // ── 회사 매출·계약·고객 ──
-    { id: 'contracts', on: true,  size: 'full' },  // 견적·계약 현황 (새 모듈)
-    { id: 'marketing', on: true,  size: 'full' },  // 리뷰·마케팅 현황 (새 모듈)
+    // ── 영업 KPI (구글 시트 'sh동탄점 영업 KPI 관리지표' 구조) ──
+    { id: 'funnel',    on: true,  size: 'full' },  // 퍼널별 지표 (상담고객 관리대장 데이터로 자동 계산)
+    { id: 'ledger',    on: true,  size: 'full' },  // 상담고객 관리대장 (고객 정보는 전부 예시 더미)
+    { id: 'reviews',   on: true,  size: 'half' },  // 리뷰 체크 (완료현장 사진촬영·리뷰 진행)
+    { id: 'rooms',     on: true,  size: 'half' },  // 미팅룸 예약
+
+    // ── 회사 매출·계약·마케팅 ──
+    { id: 'contracts', on: true,  size: 'full' },  // 견적·계약 현황
+    { id: 'marketing', on: true,  size: 'full' },  // 리뷰·마케팅 현황
     { id: 'kpi',       on: true,  size: 'half' },   // 매출·KPI (예시 숫자)
 
     // ── 일정·업무 ──

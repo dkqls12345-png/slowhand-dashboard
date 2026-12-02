@@ -296,3 +296,11 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
   .cal-title{font-size:16px}
   .cal-frame-month{height:400px}
 }
+
+/* ---- 슬로우핸드: 표(퍼널·예약 등) ---- */
+.sh-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0}
+.sh-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.sh-table th,.sh-table td{padding:5px 6px;border-bottom:1px solid #EEF1F5;text-align:right;white-space:nowrap}
+.sh-table thead th{position:static;background:#F7F9FC;color:var(--muted);font-weight:700}
+.sh-table tbody th{text-align:left;font-weight:600;color:var(--ink-2);white-space:normal;min-width:130px;max-width:210px}
+.sh-table thead th:first-child{text-align:left}

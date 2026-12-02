@@ -198,7 +198,7 @@
   function shellHtml() {
     var r = route(), p = state.profile;
     var first = function (type) { var it = state.layout.find(function (i) { return i.type === type; }); return it ? '#/m/' + it.uid : '#/home'; };
-    var mob = [['#/home', 'home', '홈', r.page === 'home'], [first('contracts'), 'note', '계약', r.page === 'm' && /^contracts/.test(r.uid || '')], [first('todo'), 'check', '할 일', r.page === 'm' && /^todo/.test(r.uid || '')]];
+    var mob = [['#/home', 'home', '홈', r.page === 'home'], [first('funnel'), 'chart', '퍼널', r.page === 'm' && /^funnel/.test(r.uid || '')], [first('todo'), 'check', '할 일', r.page === 'm' && /^todo/.test(r.uid || '')]];
     return '<div class="shell">' +
       '<aside class="sidebar" aria-label="주 메뉴">' + brandHtml() +
         '<button class="side-search" data-action="picker">' + icon('search') + '<span>모듈 찾기·추가</span><kbd>⌘K</kbd></button>' +
