@@ -304,3 +304,24 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .sh-table thead th{position:static;background:#F7F9FC;color:var(--muted);font-weight:700}
 .sh-table tbody th{text-align:left;font-weight:600;color:var(--ink-2);white-space:normal;min-width:130px;max-width:210px}
 .sh-table thead th:first-child{text-align:left}
+
+/* ---- 미팅룸 주간 표: 칸 안에 예약을 칩으로 쌓아서 보여줘요 ---- */
+.rm-week{width:auto;min-width:100%}
+.rm-week th,.rm-week td{text-align:left;vertical-align:top;white-space:normal}
+.rm-week thead th{text-align:center;white-space:nowrap}
+.rm-week tbody th{position:sticky;left:0;z-index:1;background:#fff;min-width:78px;max-width:96px;font-size:12px}
+.rm-cell{min-width:132px;padding:4px}
+.rm-week .rm-today{background:#FFF8E1}
+.rm-week thead .rm-today{background:#FFE9A6}
+.rm-chip{display:block;width:100%;margin:0 0 4px;padding:4px 6px;text-align:left;border:1px solid var(--line);border-left-width:4px;border-radius:6px;background:#fff;font-size:12px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.rm-chip b{display:block;font-variant-numeric:tabular-nums}
+.rm-chip span{display:block}
+.rm-chip .rm-cust{color:var(--muted)}
+.rm-chip em{font-style:normal;font-size:11px;font-weight:800;opacity:.85}
+.rm-chip.p-first{border-left-color:var(--primary);background:#EEF5FF}
+.rm-chip.p-quote{border-left-color:#E8A400;background:#FFF6DD}
+.rm-chip.p-mat{border-left-color:#8A93A0;background:#F3F5F8}
+.rm-chip.p-deal{border-left-color:var(--green);background:#E8F6EF}
+.rm-chip.p-etc{border-left-color:#B6BEC9;background:#fff}
+.rm-chip.conflict{outline:2px solid var(--red);outline-offset:-1px}
+.rm-empty{color:#C3CAD3;padding-left:4px}
