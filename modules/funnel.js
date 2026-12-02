@@ -172,7 +172,7 @@
         if (e.target.closest('[data-staff-toggle]')) { editStaff = !editStaff; ctx.rerender(); if (editStaff) { var sp = el.querySelector('[data-staffpanel]'); if (sp && sp.scrollIntoView) sp.scrollIntoView({ block: 'center' }); } return; }
         var b = e.target.closest('[data-staff-del]'); if (!b) return;
         var nm = staffList[Number(b.dataset.staffDel)], u = S.staffUsage(nm);
-        var msg = u.total ? '"' + nm + '" 담당자로 적힌 기록이 ' + u.total + '건 있어요 (관리대장 ' + u.ledger + ' · 리뷰 체크 ' + u.reviews + ' · 미팅룸 ' + u.rooms + ').\n삭제하면 이 기록들의 담당자가 \'미정\'으로 바뀌어요. 삭제할까요?' : '"' + nm + '" 담당자를 삭제할까요?';
+        var msg = u.total ? '"' + nm + '" 담당자로 적힌 기록이 ' + u.total + '건 있어요 (관리대장 ' + u.ledger + ' · 리뷰 체크 ' + u.reviews + ' · 미팅룸 ' + u.rooms + ' · 계약현장 ' + u.contracts + ').\n삭제하면 이 기록들의 담당자가 \'미정\'으로 바뀌어요. 삭제할까요?' : '"' + nm + '" 담당자를 삭제할까요?';
         if (confirm(msg)) { var r = S.removeStaff(nm); if (!r.ok) ctx.toast(r.msg); else ctx.toast('담당자를 삭제했어요'); }
       });
       root.addEventListener('submit', function (e) {

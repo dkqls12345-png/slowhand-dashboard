@@ -374,3 +374,11 @@ svg:not([width]){max-width:28px;max-height:28px}
 .theme-swatch .sw svg{width:20px;height:20px;opacity:0}
 .theme-swatch[aria-pressed="true"]{border-color:var(--primary-ink);background:var(--tint)}
 .theme-swatch[aria-pressed="true"] .sw svg{opacity:1}
+
+/* ---- 미팅룸 지점 탭 ---- */
+.rm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rm-tab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.rm-tab:hover{border-color:var(--ring);background:var(--tint)}
+.rm-tab:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.rm-tab.on{background:var(--soft);border-color:var(--primary-ink);color:var(--primary-dark)}
+.rm-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--primary);color:var(--on-primary);font-size:12px;font-weight:800;display:inline-grid;place-items:center}

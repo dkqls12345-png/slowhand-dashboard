@@ -22,7 +22,7 @@ window.DASHBOARD_CONFIG = {
   profile: { name: '아빈', role: '슬로우핸드 동탄점 대표' },
 
   // 홈 화면 맨 위 안내 문구 (지워도 돼요. HTML 가능)
-  intro: '<b>슬로우핸드 동탄점 대표 아빈</b>의 대시보드예요. 견적·계약, 리뷰, 매출을 한눈에 봐요. 화면의 일정·숫자·고객·회의 내용은 모두 <b>(예시)</b>이고, 직접 적은 내용은 <b>이 브라우저에만</b> 저장돼요.',
+  intro: '<b>슬로우핸드 동탄점 대표 아빈</b>의 대시보드예요. 계약현장, 리뷰, 매출을 한눈에 봐요. 화면의 일정·숫자·고객·회의 내용은 모두 <b>(예시)</b>이고, 직접 적은 내용은 <b>이 브라우저에만</b> 저장돼요.',
 
   modules: [
     // ── 오늘 ──
@@ -35,7 +35,7 @@ window.DASHBOARD_CONFIG = {
     { id: 'rooms',     on: true,  size: 'full' },  // 미팅룸 예약
 
     // ── 회사 매출·계약·리뷰 ──
-    { id: 'contracts', on: true,  size: 'full' },  // 견적·계약 현황
+    { id: 'contracts', on: true,  size: 'full' },  // 계약현장현황
     { id: 'marketing', on: true,  size: 'full' },  // 리뷰 현황
     { id: 'kpi',       on: true,  size: 'half' },   // 매출·KPI (예시 숫자)
 

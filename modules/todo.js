@@ -9,7 +9,7 @@
     defaults: function () {
       return { filter: 'all', items: [
         { id: 1, text: '슬로우핸드 대시보드 열어 보기 (예시)', done: true, important: false },
-        { id: 2, text: '이번 달 견적·계약 숫자 입력하기 (예시)', done: false, important: true },
+        { id: 2, text: '이번 달 계약현장 숫자 입력하기 (예시)', done: false, important: true },
         { id: 3, text: '현장 실측 일정 캘린더에 넣기 (예시)', done: false, important: false },
         { id: 4, text: '오늘의집 후기 요청 보내기 (예시)', done: false, important: false }
       ] };

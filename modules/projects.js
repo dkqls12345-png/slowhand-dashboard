@@ -12,7 +12,7 @@
       return { projects: [
         { id: 1, name: '대시보드 시작하기 (예시)', due: plus(14), open: true, ms: [
           { id: 11, title: '예시 화면 열어 보기', due: plus(-3), done: true },
-          { id: 12, title: '견적·계약 숫자 입력하기', due: plus(2), done: true },
+          { id: 12, title: '계약현장 숫자 입력하기', due: plus(2), done: true },
           { id: 13, title: '리뷰 현황 숫자 입력하기', due: plus(7), done: false },
           { id: 14, title: '매주 월요일 점검 습관 만들기', due: plus(14), done: false }
         ] },

@@ -1,7 +1,7 @@
 /* 리뷰 현황 — 완료 현장 수 · 리뷰 수 · 완료 대비 리뷰 작성률(%) (사업자용)
  * 처음 보이는 숫자는 모두 '예시'(가짜)예요. 내가 직접 입력하면 예시 표시가 사라져요.
  * 월별 숫자는 '완료 현장 수'와 '리뷰 수' 두 값만 적으면 작성률(리뷰 ÷ 완료 현장)은 자동 계산돼요.
- * '리뷰 체크' 모듈이 있으면 맨 위 3칸을 그 모듈의 현장 수·리뷰진행 O 건수로 자동 집계할 수도 있어요.
+ * 자동 집계를 켜면 완료 현장 = 계약현장현황 공사완료 건수, 리뷰 = 리뷰 체크의 리뷰진행 O 건수로 계산해요.
  * 내가 적은 숫자는 이 브라우저(localStorage)에만 저장돼요. (모듈 id 는 예전 그대로 'marketing' 이라 저장된 데이터가 이어져요) */
 (function () {
   var SERIES = [
@@ -26,16 +26,26 @@
     for (var i = 5; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); out.push({ ym: ym(d), sites: s[5 - i][0], reviews: s[5 - i][1] }); }
     return out;
   }
-  /* 리뷰 체크 모듈의 숫자: 현장 수 = 등록된 현장, 리뷰 = 리뷰진행 O */
+  /* 자동 집계: 완료 현장 = 계약현장현황의 공사완료 건수(없으면 리뷰 체크의 현장 수), 리뷰 = 리뷰 체크의 리뷰진행 O 건수.
+   * 월별 = 공사완료일 기준(리뷰는 연결된 현장의 완료월, 직접 추가한 행은 리뷰 기한월)로 나눠요. */
   function autoFrom() {
-    var st = window.Dashboard._state(), items = [], found = false;
-    if (st) st.layout.forEach(function (i) { if (i.type !== 'reviews') return; var rd = window.Dashboard.moduleData(i.uid) || st.data[i.uid]; if (rd) { found = true; items = items.concat(rd.items || []); } });
-    return { found: found, sites: items.length, reviews: items.filter(function (x) { return x.review === 'O'; }).length };
+    window.SH.syncAll();   // 계약현장현황·리뷰 체크가 아직 안 그려졌어도 최신으로 맞춰요
+    var rd = window.SH.modData('reviews'), cd = window.SH.modData('contracts'), rItems = rd ? (rd.items || []) : [], cItems = cd ? (cd.items || []) : [];
+    var found = !!(rd || cd), months = {}, byC = {};
+    function mo(k) { return months[k] || (months[k] = { sites: 0, reviews: 0 }); }
+    var sites, reviews = rItems.filter(function (x) { return x.review === 'O'; }).length;
+    if (cd) {
+      var done = cItems.filter(function (x) { return x.done; });
+      sites = done.length; done.forEach(function (x) { byC['c:' + x.id] = x; var k = (x.doneDate || '').slice(0, 7); if (k) mo(k).sites++; });
+    } else sites = rItems.length;
+    rItems.forEach(function (x) { if (x.review !== 'O') return; var c = x.link && byC[x.link], k = c ? (c.doneDate || '').slice(0, 7) : (x.reviewDue || '').slice(0, 7); if (k) mo(k).reviews++; });
+    if (!cd) rItems.forEach(function (x) { var k = (x.reviewDue || '').slice(0, 7); if (k) mo(k).sites++; });
+    return { found: found, sites: sites, reviews: reviews, months: months, viaContracts: !!cd };
   }
   function monthRows(d) { return (d.months || []).filter(function (x) { return x && x.ym && x.sites != null; }).sort(function (a, b) { return a.ym < b.ym ? -1 : 1; }).slice(-6); }
   /* 맨 위 3칸 숫자: 자동이면 리뷰 체크 현황, 아니면 표시 중인 최근 6개월 합계 */
   function totals(d) {
-    if (d.auto) { var a = autoFrom(); if (a.found) return { sites: a.sites, reviews: a.reviews, rate: rateOf(a.sites, a.reviews), basis: '리뷰 체크 모듈 자동 집계', auto: true }; }
+    if (d.auto) { var a = autoFrom(); if (a.found) return { sites: a.sites, reviews: a.reviews, rate: rateOf(a.sites, a.reviews), basis: a.viaContracts ? '계약현장현황(공사완료) · 리뷰 체크 자동 집계, 전체' : '리뷰 체크 모듈 자동 집계, 전체', auto: true }; }
     var rows = monthRows(d), s = 0, r = 0; rows.forEach(function (x) { s += Number(x.sites) || 0; r += Number(x.reviews) || 0; });
     return { sites: s, reviews: r, rate: rateOf(s, r), basis: '최근 ' + rows.length + '개월 합계', auto: false };
   }
@@ -45,7 +55,7 @@
     title: '리뷰 현황',
     icon: 'target',
     size: 'full',
-    description: '완료 현장 수, 리뷰 수, 완료 대비 리뷰 작성률(%)을 월별로 보고 관리해요. 월별 숫자는 직접 입력하거나 리뷰 체크 모듈에서 자동 집계해요 (예시 숫자).',
+    description: '완료 현장 수, 리뷰 수, 완료 대비 리뷰 작성률(%)을 월별로 보고 관리해요. 월별 숫자는 직접 입력하거나 계약현장현황·리뷰 체크에서 자동 집계해요 (예시 숫자).',
     defaults: function () { var t = {}; t[ym()] = defaultTasks(); return { v: 2, sample: true, auto: false, months: sampleMonths(), series: 'rate', tasks: t }; },
     metric: function (ctx) {
       var d = ctx.data, t = totals(d);
@@ -66,7 +76,10 @@
       var ser = SERIES[2]; SERIES.forEach(function (s) { if (s.k === d.series) ser = s; });
       var tot = totals(d), wantAuto = !!d.auto, autoOk = autoFrom().found;
       var rows = monthRows(d);
-      if (tot.auto) rows = rows.filter(function (x) { return x.ym !== cur; }).concat([{ ym: cur, sites: tot.sites, reviews: tot.reviews }]).slice(-6);   // 자동일 때 이번 달 막대는 리뷰 체크 현황
+      if (tot.auto) {   // 자동일 때 월별 막대도 계약현장현황·리뷰 체크에서 계산(최근 6개월)
+        var am = autoFrom().months, nowD = new Date(); rows = [];
+        for (var i = 5; i >= 0; i--) { var dd = new Date(nowD.getFullYear(), nowD.getMonth() - i, 1), k = ym(dd), v = am[k] || { sites: 0, reviews: 0 }; rows.push({ ym: k, sites: v.sites, reviews: v.reviews }); }
+      }
       var maxv = Math.max.apply(null, rows.map(function (x) { return valOf(x, ser.k); }).concat([ser.k === 'rate' ? 100 : 1]));
       var last = rows[rows.length - 1], prev = rows[rows.length - 2];
       var dv = last && prev ? valOf(last, ser.k) - valOf(prev, ser.k) : null;
@@ -80,7 +93,7 @@
           tile('완료 대비 리뷰 작성률' + sm, '<span style="color:var(--primary-ink)">' + tot.rate + '</span>', '%') +
         '</div>' +
         '<p class="small muted" style="margin:6px 0 0">기준: ' + h(tot.basis) + ' · 작성률 = 리뷰 ÷ 완료 현장</p>' +
-        '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:36px"><input type="checkbox" data-auto' + (wantAuto ? ' checked' : '') + (autoOk ? '' : ' disabled') + '> 리뷰 체크 모듈에서 자동 집계' + (autoOk ? '' : ' <span class="muted">(리뷰 체크 모듈이 꺼져 있어요)</span>') + '</label>' +
+        '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:36px"><input type="checkbox" data-auto' + (wantAuto ? ' checked' : '') + (autoOk ? '' : ' disabled') + '> 계약현장현황·리뷰 체크에서 자동 집계' + (autoOk ? '' : ' <span class="muted">(계약현장현황·리뷰 체크 모듈이 꺼져 있어요)</span>') + '</label>' +
 
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><b class="small">월별 추이 (최근 ' + rows.length + '개월)</b>' +
           '<div class="segmented" role="group" aria-label="그래프 항목">' + SERIES.map(function (s) { return '<button type="button" data-series="' + s.k + '" class="' + (s.k === ser.k ? 'active' : '') + '" aria-pressed="' + (s.k === ser.k) + '">' + h(s.label) + '</button>'; }).join('') + '</div></div>' +
@@ -102,7 +115,7 @@
             '<button class="icon-btn" data-del="' + x.id + '" aria-label="삭제" title="삭제">' + ctx.icon('trash') + '</button></li>';
         }).join('') + '</ul>' : '<p class="empty">이번 달 할 일이 없어요. 아래에 적어 보세요.</p>') +
         '<form class="field" data-add style="margin-top:8px"><input type="text" name="text" maxlength="100" placeholder="리뷰 요청 할 일을 적고 Enter" aria-label="새 리뷰 요청 할 일"><button class="btn primary small">추가</button></form>' +
-        '<p class="data-note">' + (d.sample ? '지금 보이는 숫자는 모두 <b>예시</b>예요. 직접 입력하면 내 숫자로 바뀌어요. ' : '') + '월별 숫자는 사람이 직접 입력해요(자동 집계는 위 선택 시 맨 위 3칸·이번 달 막대에만 적용) · 이 브라우저에만 저장돼요. 매달 할 일 목록은 새로 시작해요.</p></div>';
+        '<p class="data-note">' + (d.sample ? '지금 보이는 숫자는 모두 <b>예시</b>예요. 직접 입력하면 내 숫자로 바뀌어요. ' : '') + '월별 숫자는 사람이 직접 입력해요(위 자동 집계를 켜면 맨 위 3칸과 월별 그래프가 자동 계산) · 이 브라우저에만 저장돼요. 매달 할 일 목록은 새로 시작해요.</p></div>';
 
       var root = el.firstElementChild;   // 카드(el)는 다시 그려도 그대로라서, 이벤트는 매번 새로 만든 root 에 걸어요
       function num(v, lo, hi) { var n = Number(v); if (!isFinite(n)) return null; return Math.min(hi, Math.max(lo, n)); }
@@ -133,8 +146,8 @@
         var inp = el.querySelector('input[name=text]'); if (inp) inp.focus();
       });
       var onRv = function () { if (d.auto) ctx.rerender(); };
-      window.addEventListener('sh-reviews-changed', onRv);
-      ctx.onCleanup(function () { window.removeEventListener('sh-reviews-changed', onRv); });
+      window.addEventListener('sh-reviews-changed', onRv); window.addEventListener('sh-contracts-changed', onRv);
+      ctx.onCleanup(function () { window.removeEventListener('sh-reviews-changed', onRv); window.removeEventListener('sh-contracts-changed', onRv); });
     }
   });
 })();

@@ -11,24 +11,17 @@
     title: '리뷰 체크',
     icon: 'check',
     size: 'full',
-    description: '완료 현장의 사진촬영 → 리뷰 요청·작성 진행을 O/X 로 체크하고, 기한이 지난 건을 알려줘요 (예시 데이터).',
+    description: '완료 현장의 사진촬영 → 리뷰 요청·작성 진행을 O/X 로 체크하고, 기한이 지난 건을 알려줘요. 계약현장현황에서 공사완료를 체크하면 현장이 자동으로 올라와요 (예시 데이터).',
     defaults: function () {
-      var t = S.today(), p = function (n) { return S.addDays(t, n); };
-      return { sample: true, owner: 'all', onlyOpen: false, items: [
-        { id: 1, code: 1, site: '(예시) 11월 예시아파트_고객A', owner: '담당자A', photo: 'O', photoDue: p(-10), review: 'X', reviewDue: p(-2), note: '(예시) 요청드렸으나 미진행' },
-        { id: 2, code: 2, site: '(예시) 11월 예시빌라_고객B', owner: '담당자B', photo: 'O', photoDue: p(-6), review: 'O', reviewDue: p(-1), note: '(예시) 오늘의집 리뷰 완료' },
-        { id: 3, code: 3, site: '(예시) 11월 예시주택_고객C', owner: '담당자C', photo: 'X', photoDue: p(-1), review: 'X', reviewDue: p(6), note: '(예시) 촬영 일정 조율 중' },
-        { id: 4, code: 4, site: '(예시) 12월 예시아파트_고객D', owner: '담당자A', photo: 'X', photoDue: p(3), review: 'X', reviewDue: p(10), note: '' },
-        { id: 5, code: 5, site: '(예시) 12월 예시상가_고객E', owner: '담당자D', photo: 'O', photoDue: p(0), review: 'X', reviewDue: p(7), note: '(예시) 사진 업로드 완료, 리뷰 요청 전' },
-        { id: 6, code: 6, site: '(예시) 10월 예시아파트_고객F', owner: '담당자B', photo: 'O', photoDue: p(-20), review: 'O', reviewDue: p(-12), note: '' },
-        { id: 7, code: 7, site: '(예시) 10월 예시빌라_고객G', owner: '담당자C', photo: 'O', photoDue: p(-18), review: 'X', reviewDue: p(-9), note: '(예시) 재요청 필요' }
-      ] };
+      return { v: 2, sample: true, owner: 'all', onlyOpen: false, items: [] };   // 예시 현장은 계약현장현황의 공사완료 현장에서 자동으로 생겨요
     },
     metric: function (ctx) {
+      S.syncAll();
       var it = ctx.data.items || [], open = it.filter(function (x) { return x.review !== 'O'; }).length;
       return { label: '리뷰 미진행 현장' + (ctx.data.sample ? ' (예시)' : ''), value: open, unit: '건', note: '전체 ' + it.length + '건 중 리뷰 완료 ' + (it.length - open) + '건' };
     },
     render: function (el, ctx) {
+      S.syncAll();   // (예전 예시 현장 정리도 여기서 먼저 해요)
       var h = ctx.h, d = ctx.data, items = d.items || [], tdy = ctx.today();
       var edit = null; items.forEach(function (x) { if (editingId != null && x.id === editingId) edit = x; });
       var owners = {}; items.forEach(function (x) { if (x.owner) owners[x.owner] = 1; }); var stf = S.staff(); var ownerList = Object.keys(owners).sort(function (a, b) { var i = stf.indexOf(a), j = stf.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
@@ -49,7 +42,7 @@
         '<div class="field" style="margin-top:8px"><select data-owner aria-label="담당자 필터" style="max-width:160px"><option value="all">전체 담당자</option>' + ownerList.map(function (o) { return '<option value="' + h(o) + '"' + (d.owner === o ? ' selected' : '') + '>' + h(o) + '</option>'; }).join('') + '</select>' +
           '<label class="inline small"><input type="checkbox" data-open' + (d.onlyOpen ? ' checked' : '') + '> 미완료만</label></div>' +
         (rows.length ? '<ul class="list" style="margin-top:4px">' + rows.map(function (x) {
-          return '<li style="align-items:flex-start;flex-wrap:wrap"><span class="chip gray" style="margin-top:3px">#' + h(String(x.code)) + '</span><div class="grow" style="flex-basis:180px;display:grid;gap:5px"><div style="font-weight:700">' + h(x.site) + ' <span class="small muted">· ' + h(x.owner || '담당자 미정') + '</span></div>' +
+          return '<li style="align-items:flex-start;flex-wrap:wrap"><span class="chip gray" style="margin-top:3px">#' + h(String(x.code)) + '</span><div class="grow" style="flex-basis:180px;display:grid;gap:5px"><div style="font-weight:700">' + h(x.site) + ' <span class="small muted">· ' + h(x.owner || '담당자 미정') + '</span>' + (x.link ? ' <span class="chip' + (x.orphan ? ' amber' : '') + '" title="계약현장현황의 공사완료 현장에서 자동으로 생긴 행이에요">' + (x.orphan ? '공사완료 해제됨' : '계약현장 연동') + '</span>' : '') + '</div>' +
             step(x, 'photo', 'photoDue', '사진촬영') + step(x, 'review', 'reviewDue', '리뷰') + (x.note ? '<div class="small muted" style="overflow-wrap:anywhere">' + h(x.note) + '</div>' : '') + '</div>' +
             '<button class="icon-btn" data-edit="' + x.id + '" aria-label="' + h(x.site) + ' 수정" title="수정">' + ctx.icon('edit') + '</button>' +
             '<button class="icon-btn" data-del="' + x.id + '" aria-label="' + h(x.site) + ' 삭제" title="삭제">' + ctx.icon('trash') + '</button></li>';
@@ -64,12 +57,15 @@
         '<p class="data-note">' + (d.sample ? '지금 보이는 현장·담당자는 <b>(예시) 더미</b>예요. ' : '') + '버튼을 누르면 O/X가 바뀌고, 기한이 지났는데 X면 빨간색으로 알려줘요. 이 브라우저에만 저장돼요.</p></div>';
 
       var root = el.firstElementChild;
+      var onSync = function () { ctx.rerender(); };
+      window.addEventListener('sh-sync-reviews', onSync);
+      ctx.onCleanup(function () { window.removeEventListener('sh-sync-reviews', onSync); });
       function find(id) { var r = null; items.forEach(function (x) { if (String(x.id) === String(id)) r = x; }); return r; }
       root.querySelector('[data-owner]').addEventListener('change', function (e) { d.owner = e.target.value; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); });
       root.querySelector('[data-open]').addEventListener('change', function (e) { d.onlyOpen = e.target.checked; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); });
       root.addEventListener('click', function (e) {
         var b;
-        if ((b = e.target.closest('[data-flip]'))) { var k = b.dataset.flip.split(':'), x = find(k[0]); if (x) { x[k[1]] = x[k[1]] === 'O' ? 'X' : 'O'; d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); } }
+        if ((b = e.target.closest('[data-flip]'))) { var k = b.dataset.flip.split(':'), x = find(k[0]); if (x) { x[k[1]] = x[k[1]] === 'O' ? 'X' : 'O'; x.touched = true; d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); } }
         else if ((b = e.target.closest('[data-edit]'))) { var y = find(b.dataset.edit); editingId = y ? y.id : null; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); }
         else if ((b = e.target.closest('[data-del]'))) { var z = find(b.dataset.del); if (z && confirm('"' + z.site + '" 현장을 지울까요?')) { d.items = items.filter(function (v) { return v !== z; }); editingId = null; d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); } }
         else if (e.target.closest('[data-cancel]')) { editingId = null; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); }
@@ -78,7 +74,7 @@
         e.preventDefault(); e.stopPropagation(); var fm = e.target, g = function (n) { return fm.elements.namedItem(n); };
         var site = g('site').value.trim(); if (!site) { ctx.toast('현장명을 적어 주세요'); return; }
         var rec = { code: Math.max(1, Math.round(Number(g('code').value) || mx + 1)), site: site, owner: g('owner').value.trim(), photo: g('photo').value === 'O' ? 'O' : 'X', photoDue: g('photoDue').value, review: g('review').value === 'O' ? 'O' : 'X', reviewDue: g('reviewDue').value, note: g('note').value.trim() };
-        if (edit) { Object.keys(rec).forEach(function (k) { edit[k] = rec[k]; }); editingId = null; }
+        if (edit) { Object.keys(rec).forEach(function (k) { edit[k] = rec[k]; }); edit.touched = true; editingId = null; }
         else { var id = 0; items.forEach(function (v) { if (v.id > id) id = v.id; }); rec.id = id + 1; items.push(rec); }
         d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed')));
       });
