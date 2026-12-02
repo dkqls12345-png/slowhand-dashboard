@@ -137,7 +137,7 @@
 
         (src
           ? '<h3 class="cal-h">구글 캘린더 <span class="chip gray">월간 보기</span></h3><iframe class="cal-frame cal-frame-month" src="' + h(src) + '" title="구글 캘린더 월간 보기" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="small muted">구글 캘린더 삽입 화면 · 월간 보기</span><span>' + HELP + '</span></div>'
-          : '<form class="stack" data-connect style="padding:12px;border:1px dashed var(--line);border-radius:10px;background:#FAFCFF;margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="small">구글 캘린더 연결 (월간 보기)</strong>' + HELP + '</div><div class="field"><input type="text" name="embed" placeholder="삽입 코드나 캘린더 주소를 붙여 넣기" aria-label="구글 캘린더 삽입 주소"><button class="btn primary small">연결</button></div><p class="small muted">로그인 연동 없이, 캘린더의 \'삽입 코드\'만 있으면 돼요. 화면은 월간 보기로 열려요.</p></form>') +
+          : '<form class="stack" data-connect style="padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--tint);margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="small">구글 캘린더 연결 (월간 보기)</strong>' + HELP + '</div><div class="field"><input type="text" name="embed" placeholder="삽입 코드나 캘린더 주소를 붙여 넣기" aria-label="구글 캘린더 삽입 주소"><button class="btn primary small">연결</button></div><p class="small muted">로그인 연동 없이, 캘린더의 \'삽입 코드\'만 있으면 돼요. 화면은 월간 보기로 열려요.</p></form>') +
 
         (function () {
           var up = (d.ics || []).filter(function (e) { return e.date >= today; }).sort(function (a, b) { return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; }).slice(0, 8);

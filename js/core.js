@@ -265,7 +265,7 @@
   function settingsHtml() {
     var p = state.profile;
     return '<div class="heading"><div><h1>설정·백업</h1><p>화면 배치와 모듈 데이터는 이 브라우저에만 저장돼요. 다른 기기로 옮길 때는 JSON으로 내보내세요.</p></div></div>' +
-      '<div class="grid">' +
+      '<div class="grid">' + (window.ShTheme ? window.ShTheme.cardHtml() : '') +
       '<section class="card pad"><div class="card-title"><h2>' + icon('settings') + '프로필</h2></div><form class="stack" data-form="profile"><label class="small">이름<input type="text" name="name" maxlength="20" value="' + h(p.name) + '"></label><label class="small">한 줄 소개<input type="text" name="role" maxlength="30" value="' + h(p.role) + '"></label><div><button class="btn primary small">저장</button></div></form></section>' +
       '<section class="card pad"><div class="card-title"><h2>' + icon('download') + '백업</h2></div><div class="stack"><button class="btn" data-action="export">' + icon('download') + 'JSON으로 내보내기</button><label class="btn">' + icon('upload') + 'JSON 가져오기<input type="file" accept="application/json,.json" data-action="import" hidden></label><button class="btn danger" data-action="reset">' + icon('trash') + '처음 상태로 되돌리기</button></div><p class="data-note">가져오기를 하면 지금 화면 배치와 데이터가 파일 내용으로 바뀌어요.</p></section>' +
       '<section class="card pad size-full mod"><div class="card-title"><h2>' + icon('info') + '등록된 모듈</h2></div><ul class="list">' + registryOrder.map(function (id) { var d = registry[id]; return '<li>' + icon(d.icon) + '<span class="grow"><strong>' + h(d.title) + '</strong> <span class="chip gray">' + h(id) + '</span><br><span class="small muted">' + h(d.description || '') + '</span></span></li>'; }).join('') + '</ul><p class="data-note">새 모듈 만드는 법은 저장소의 README.md를 보세요.</p></section>' +
@@ -390,14 +390,14 @@
   function importJson(file) {
     var r = new FileReader();
     r.onload = function () {
-      try { var j = JSON.parse(r.result), s = j.state || j; if (!s || !Array.isArray(s.layout)) throw new Error('layout 없음'); if (!confirm('파일 내용으로 지금 대시보드를 바꿀까요?')) return; state = normalize(s); persist(); location.hash = '#/home'; render(); toast('가져오기를 마쳤어요'); }
+      try { var j = JSON.parse(r.result), s = j.state || j; if (!s || !Array.isArray(s.layout)) throw new Error('layout 없음'); if (!confirm('파일 내용으로 지금 대시보드를 바꿀까요?')) return; state = normalize(s); if (window.ShTheme) window.ShTheme.fromState(state); persist(); location.hash = '#/home'; render(); toast('가져오기를 마쳤어요'); }
       catch (e) { toast('이 파일은 대시보드 백업 파일이 아니에요'); }
     };
     r.readAsText(file);
   }
 
   function start() {
-    state = load(); persist();
+    state = load(); if (window.ShTheme) window.ShTheme.fromState(state); persist();
     document.addEventListener('click', onClick);
     document.addEventListener('submit', onSubmit);
     document.addEventListener('change', function (e) { if (e.target.matches('[data-action="import"]') && e.target.files[0]) importJson(e.target.files[0]); });
@@ -407,5 +407,5 @@
     setInterval(renderNextBar, 60 * 1000);
   }
 
-  window.Dashboard = { registerModule: registerModule, start: start, h: h, icon: icon, toast: toast, today: today, _state: function () { return state; }, persist: function () { persist(); }, rerender: function () { render(); } };
+  window.Dashboard = { registerModule: registerModule, start: start, h: h, icon: icon, toast: toast, today: today, _state: function () { return state; }, persist: function () { persist(); }, moduleData: function (uid) { var it = state.layout.filter(function (i) { return i.uid === uid; })[0]; return it && registry[it.type] ? moduleData(it) : null; }, rerender: function () { render(); } };
 })();

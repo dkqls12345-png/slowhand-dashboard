@@ -15,7 +15,7 @@
         el.innerHTML = '<div class="clock-time">' + p(n.getHours()) + ':' + p(n.getMinutes()) + '<span class="muted" style="font-size:22px">:' + p(n.getSeconds()) + '</span></div>' +
           '<p style="margin-top:4px;font-weight:700">' + n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월 ' + n.getDate() + '일 ' + DAY[n.getDay()] + '요일 · <span class="muted">' + greet + ', ' + ctx.h(Dashboard._state().profile.name) + '님</span></p>' +
           '<div class="stack" style="margin-top:12px"><div><div class="small" style="display:flex;justify-content:space-between"><span>오늘 지난 시간</span><b>' + dayPct + '%</b></div><div class="progress"><i style="width:' + dayPct + '%"></i></div></div>' +
-          '<div><div class="small" style="display:flex;justify-content:space-between"><span>' + n.getFullYear() + '년 지난 날</span><b>' + yearPct + '%</b></div><div class="progress"><i style="width:' + yearPct + '%;background:#5EB1FF"></i></div></div></div>';
+          '<div><div class="small" style="display:flex;justify-content:space-between"><span>' + n.getFullYear() + '년 지난 날</span><b>' + yearPct + '%</b></div><div class="progress"><i style="width:' + yearPct + '%;background:var(--primary-light)"></i></div></div></div>';
       }
       draw(); ctx.every(1000, draw);
     }

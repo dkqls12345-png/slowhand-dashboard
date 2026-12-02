@@ -65,14 +65,14 @@
 
       var root = el.firstElementChild;
       function find(id) { var r = null; items.forEach(function (x) { if (String(x.id) === String(id)) r = x; }); return r; }
-      root.querySelector('[data-owner]').addEventListener('change', function (e) { d.owner = e.target.value; ctx.save(d); });
-      root.querySelector('[data-open]').addEventListener('change', function (e) { d.onlyOpen = e.target.checked; ctx.save(d); });
+      root.querySelector('[data-owner]').addEventListener('change', function (e) { d.owner = e.target.value; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); });
+      root.querySelector('[data-open]').addEventListener('change', function (e) { d.onlyOpen = e.target.checked; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); });
       root.addEventListener('click', function (e) {
         var b;
-        if ((b = e.target.closest('[data-flip]'))) { var k = b.dataset.flip.split(':'), x = find(k[0]); if (x) { x[k[1]] = x[k[1]] === 'O' ? 'X' : 'O'; d.sample = false; ctx.save(d); } }
-        else if ((b = e.target.closest('[data-edit]'))) { var y = find(b.dataset.edit); editingId = y ? y.id : null; ctx.save(d); }
-        else if ((b = e.target.closest('[data-del]'))) { var z = find(b.dataset.del); if (z && confirm('"' + z.site + '" 현장을 지울까요?')) { d.items = items.filter(function (v) { return v !== z; }); editingId = null; d.sample = false; ctx.save(d); } }
-        else if (e.target.closest('[data-cancel]')) { editingId = null; ctx.save(d); }
+        if ((b = e.target.closest('[data-flip]'))) { var k = b.dataset.flip.split(':'), x = find(k[0]); if (x) { x[k[1]] = x[k[1]] === 'O' ? 'X' : 'O'; d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); } }
+        else if ((b = e.target.closest('[data-edit]'))) { var y = find(b.dataset.edit); editingId = y ? y.id : null; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); }
+        else if ((b = e.target.closest('[data-del]'))) { var z = find(b.dataset.del); if (z && confirm('"' + z.site + '" 현장을 지울까요?')) { d.items = items.filter(function (v) { return v !== z; }); editingId = null; d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); } }
+        else if (e.target.closest('[data-cancel]')) { editingId = null; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed'))); }
       });
       root.querySelector('[data-form]').addEventListener('submit', function (e) {
         e.preventDefault(); e.stopPropagation(); var fm = e.target, g = function (n) { return fm.elements.namedItem(n); };
@@ -80,7 +80,7 @@
         var rec = { code: Math.max(1, Math.round(Number(g('code').value) || mx + 1)), site: site, owner: g('owner').value.trim(), photo: g('photo').value === 'O' ? 'O' : 'X', photoDue: g('photoDue').value, review: g('review').value === 'O' ? 'O' : 'X', reviewDue: g('reviewDue').value, note: g('note').value.trim() };
         if (edit) { Object.keys(rec).forEach(function (k) { edit[k] = rec[k]; }); editingId = null; }
         else { var id = 0; items.forEach(function (v) { if (v.id > id) id = v.id; }); rec.id = id + 1; items.push(rec); }
-        d.sample = false; ctx.save(d);
+        d.sample = false; (ctx.save(d), window.dispatchEvent(new Event('sh-reviews-changed')));
       });
     }
   });

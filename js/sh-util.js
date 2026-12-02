@@ -91,7 +91,7 @@
    * 이름을 바꾸면 상담고객 관리대장·리뷰 체크·미팅룸 예약에 저장된 옛 이름도 새 이름으로 같이 바뀌어요. */
   var SKEY = '__staff';
   function dstate() { try { return window.Dashboard._state(); } catch (e) { return null; } }
-  function recordsOf(type) { var s = dstate(), out = []; if (!s) return out; s.layout.forEach(function (i) { if (i.type === type && s.data[i.uid]) out.push(s.data[i.uid]); }); return out; }
+  function recordsOf(type) { var s = dstate(), out = []; if (!s) return out; s.layout.forEach(function (i) { if (i.type !== type) return; var dd = null; try { dd = window.Dashboard.moduleData(i.uid); } catch (e) {} dd = dd || s.data[i.uid]; if (dd) out.push(dd); }); return out; }   // 아직 한 번도 그려지지 않은 모듈도 기본 데이터를 만들어 함께 바꿔요
   function baseName(n) { var m = /^(.*\S)\s*\(예시\)$/.exec(n || ''); return m ? m[1] : (n || ''); }
   function usedNames() {
     var seen = {}, out = [];
