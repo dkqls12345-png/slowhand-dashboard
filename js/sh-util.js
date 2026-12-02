@@ -85,7 +85,76 @@
   }
   function changed() { try { window.dispatchEvent(new Event('sh-ledger-changed')); } catch (e) {} }
 
+
+  /* ---- 담당자 목록 (한 곳에서 관리) ----
+   * 목록은 대시보드 저장소(state.data['__staff'])에 들어 있어서 '설정·백업'의 JSON 내보내기/가져오기에 함께 들어가요.
+   * 이름을 바꾸면 상담고객 관리대장·리뷰 체크·미팅룸 예약에 저장된 옛 이름도 새 이름으로 같이 바뀌어요. */
+  var SKEY = '__staff';
+  function dstate() { try { return window.Dashboard._state(); } catch (e) { return null; } }
+  function recordsOf(type) { var s = dstate(), out = []; if (!s) return out; s.layout.forEach(function (i) { if (i.type === type && s.data[i.uid]) out.push(s.data[i.uid]); }); return out; }
+  function baseName(n) { var m = /^(.*\S)\s*\(예시\)$/.exec(n || ''); return m ? m[1] : (n || ''); }
+  function usedNames() {
+    var seen = {}, out = [];
+    function add(n) { n = baseName((n || '').trim()); if (n && !seen[n]) { seen[n] = 1; out.push(n); } }
+    recordsOf('ledger').forEach(function (d) { (d.items || []).forEach(function (r) { add(r.owner); }); });
+    recordsOf('reviews').forEach(function (d) { (d.items || []).forEach(function (r) { add(r.owner); }); });
+    recordsOf('rooms').forEach(function (d) { (d.items || []).forEach(function (r) { add(r.who); }); });
+    return out;
+  }
+  function staff() {
+    var s = dstate(); if (!s) return OWNERS.slice();
+    var d = s.data[SKEY];
+    if (!d || !Array.isArray(d.list)) {   // 처음이거나 예전 데이터: 기본 담당자 + 이미 쓰고 있던 이름
+      var list = OWNERS.slice(); usedNames().forEach(function (n) { if (list.indexOf(n) < 0) list.push(n); });
+      d = s.data[SKEY] = { list: list };
+    }
+    return d.list.slice();
+  }
+  function usage(name) {
+    var n = { ledger: 0, reviews: 0, rooms: 0 };
+    recordsOf('ledger').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === name) n.ledger++; }); });
+    recordsOf('reviews').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === name) n.reviews++; }); });
+    recordsOf('rooms').forEach(function (d) { (d.items || []).forEach(function (r) { if (baseName(r.who) === name) n.rooms++; }); });
+    n.total = n.ledger + n.reviews + n.rooms; return n;
+  }
+  function commit() { try { window.Dashboard.persist(); window.Dashboard.rerender(); } catch (e) {} }
+  function clean(n) { return (n || '').replace(/\s+/g, ' ').trim(); }
+  function dup(list, name, except) { return list.some(function (x) { return x !== except && x.toLowerCase() === name.toLowerCase(); }); }
+  function addStaff(name) {
+    name = clean(name); var list = staff();
+    if (!name) return { ok: false, msg: '이름을 적어 주세요' };
+    if (name.length > 20) return { ok: false, msg: '이름은 20자 이하로 적어 주세요' };
+    if (dup(list, name)) return { ok: false, msg: '이미 있는 이름이에요' };
+    dstate().data[SKEY].list.push(name); commit(); return { ok: true };
+  }
+  function renameStaff(oldName, name) {
+    name = clean(name); var list = staff(), i = list.indexOf(oldName);
+    if (i < 0) return { ok: false, msg: '담당자를 찾지 못했어요' };
+    if (!name) return { ok: false, msg: '이름은 비워 둘 수 없어요' };
+    if (name.length > 20) return { ok: false, msg: '이름은 20자 이하로 적어 주세요' };
+    if (name === oldName) return { ok: true, same: true };
+    if (dup(list, name, oldName)) return { ok: false, msg: '이미 있는 이름이에요' };
+    dstate().data[SKEY].list[i] = name;
+    recordsOf('ledger').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === oldName) r.owner = name; }); if (d.f && d.f.owner === oldName) d.f.owner = name; });
+    recordsOf('reviews').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === oldName) r.owner = name; }); if (d.owner === oldName) d.owner = name; });
+    recordsOf('rooms').forEach(function (d) { (d.items || []).forEach(function (r) { if (baseName(r.who) === oldName) r.who = name; }); });
+    commit(); return { ok: true };
+  }
+  /* 삭제: 목록에서 빼고, 그 담당자로 적힌 기록은 '담당자 미정'(빈 값)으로 바꿔요. 호출하는 쪽에서 먼저 usage() 로 경고해 주세요. */
+  function removeStaff(name) {
+    var s = dstate(), list = staff(), i = list.indexOf(name); if (i < 0) return { ok: false, msg: '담당자를 찾지 못했어요' };
+    list.splice(i, 1); s.data[SKEY].list = list;
+    recordsOf('ledger').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === name) r.owner = ''; }); if (d.f && d.f.owner === name) d.f.owner = 'all'; });
+    recordsOf('reviews').forEach(function (d) { (d.items || []).forEach(function (r) { if (r.owner === name) r.owner = ''; }); if (d.owner === name) d.owner = 'all'; });
+    recordsOf('rooms').forEach(function (d) { (d.items || []).forEach(function (r) { if (baseName(r.who) === name) r.who = ''; }); });
+    commit(); return { ok: true };
+  }
+  /* 목록 + (목록에 없지만 기록에 쓰인 이름: 가져오기 등으로 생길 수 있어요) */
+  function staffPlus(extra) {
+    var list = staff(); (extra || []).forEach(function (n) { n = (n || '').trim(); if (n && list.indexOf(n) < 0) list.push(n); }); return list;
+  }
+
   window.SH = { STATUS: STATUS, ROUNDS: ROUNDS, CHANNELS: CHANNELS, OWNERS: OWNERS, CONTRACT_MIN: CONTRACT_MIN,
     pad: pad, ymd: ymd, today: today, addDays: addDays, diffDays: diffDays, ym: ym, monthsBack: monthsBack, monthDiff: monthDiff, won: won, pct: pct, fpct: fpct,
-    lead: lead, leadState: leadState, sampleLedger: sampleLedger, getLedger: getLedger, changed: changed };
+    lead: lead, leadState: leadState, baseName: baseName, staff: staff, staffPlus: staffPlus, staffUsage: usage, addStaff: addStaff, renameStaff: renameStaff, removeStaff: removeStaff, sampleLedger: sampleLedger, getLedger: getLedger, changed: changed };
 })();

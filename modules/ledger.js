@@ -20,7 +20,7 @@
     defaults: function () { return { sample: true, f: { status: 'all', owner: 'all', channel: 'all', q: '' }, limit: 12, items: S.sampleLedger() }; },
     render: function (el, ctx) {
       var h = ctx.h, d = ctx.data, items = d.items || [], f = d.f || (d.f = { status: 'all', owner: 'all', channel: 'all', q: '' });
-      var owners = {}, chans = {}; S.OWNERS.forEach(function (o) { owners[o] = 1; }); S.CHANNELS.forEach(function (c) { chans[c] = 1; });
+      var owners = {}, chans = {}; S.staff().forEach(function (o) { owners[o] = 1; }); S.CHANNELS.forEach(function (c) { chans[c] = 1; });
       items.forEach(function (r) { if (r.owner) owners[r.owner] = 1; if (r.channel) chans[r.channel] = 1; });
       var ownerList = Object.keys(owners), chanList = Object.keys(chans);
       var q = (f.q || '').trim().toLowerCase();
@@ -70,7 +70,7 @@
           '<form class="stack" data-form><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' +
             fld('상담신청일', inp('date', 'date', ex.date, 'required')) + fld('고객명(더미)', inp('name', 'text', ex.name, 'required maxlength="30"')) +
             fld('연락처(더미)', inp('phone', 'text', ex.phone, 'maxlength="20"')) + fld('상태값', '<select name="status">' + opt(S.STATUS, ex.status) + '</select>') +
-            fld('담당자', inp('owner', 'text', ex.owner, 'maxlength="20" list="ledger-owners"')) + fld('채널', inp('channel', 'text', ex.channel, 'maxlength="20" list="ledger-chans"')) +
+            fld('담당자', '<select name="owner"><option value="">담당자 미정</option>' + opt(S.staffPlus([ex.owner]), ex.owner) + '</select>') + fld('채널', inp('channel', 'text', ex.channel, 'maxlength="20" list="ledger-chans"')) +
             fld('평형', inp('size', 'text', ex.size, 'maxlength="10"')) + fld('대면상담차수', '<select name="round">' + opt(S.ROUNDS.slice(1), ex.round, '없음') + '</select>') +
             fld('예산(만원)', inp('budget', 'number', toMan(ex.budget), 'min="0" step="1"')) + fld('견적가(만원)', inp('quote', 'number', toMan(ex.quote), 'min="0" step="1"')) +
             fld('계약가 vat+(만원)', inp('price', 'number', toMan(ex.price), 'min="0" step="1"')) + fld('계약완료일', inp('doneDate', 'date', ex.doneDate)) +
@@ -78,7 +78,7 @@
           '</div>' +
           '<div style="display:flex;gap:12px;flex-wrap:wrap" class="small">' + [['callDone', '해피콜 완료'], ['cardSent', '명함 전송'], ['videoSent', '동영상 전송']].map(function (c) { return '<label class="inline"><input type="checkbox" name="' + c[0] + '"' + (ex[c[0]] ? ' checked' : '') + '> ' + c[1] + '</label>'; }).join('') + '</div>' +
           inp('addr', 'text', ex.addr, 'maxlength="80" placeholder="주소(더미)" aria-label="주소"') + inp('memo', 'text', ex.memo, 'maxlength="200" placeholder="진행상황 메모" aria-label="진행상황"') +
-          '<datalist id="ledger-owners">' + ownerList.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist><datalist id="ledger-chans">' + chanList.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist>' +
+          '<datalist id="ledger-chans">' + chanList.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist>' +
           '<div class="btn-row" style="justify-content:flex-start"><button class="btn primary small">' + (edit ? '수정 저장' : '추가') + '</button>' + (edit ? '<button type="button" class="btn small ghost" data-cancel>취소</button>' : '') + '</div></form></details>' +
         '<p class="data-note">' + (d.sample ? '지금 보이는 고객·연락처·주소·금액은 <b>모두 (예시) 더미</b>예요. ' : '') + '리드타임·상태 결과값은 시트 계산식 그대로 자동 계산해요(대면상담완료 고객만: 8일 미만 정상 · 14일 미만 주의 · 그 이상 경고). 입력한 내용은 이 브라우저에만 저장돼요. <b>실제 고객 정보는 공개 저장소 파일에 넣지 마세요.</b></p></div>';
 

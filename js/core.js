@@ -407,5 +407,5 @@
     setInterval(renderNextBar, 60 * 1000);
   }
 
-  window.Dashboard = { registerModule: registerModule, start: start, h: h, icon: icon, toast: toast, today: today, _state: function () { return state; } };
+  window.Dashboard = { registerModule: registerModule, start: start, h: h, icon: icon, toast: toast, today: today, _state: function () { return state; }, persist: function () { persist(); }, rerender: function () { render(); } };
 })();

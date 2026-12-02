@@ -31,7 +31,7 @@
     render: function (el, ctx) {
       var h = ctx.h, d = ctx.data, items = d.items || [], tdy = ctx.today();
       var edit = null; items.forEach(function (x) { if (editingId != null && x.id === editingId) edit = x; });
-      var owners = {}; items.forEach(function (x) { if (x.owner) owners[x.owner] = 1; }); var ownerList = Object.keys(owners);
+      var owners = {}; items.forEach(function (x) { if (x.owner) owners[x.owner] = 1; }); var stf = S.staff(); var ownerList = Object.keys(owners).sort(function (a, b) { var i = stf.indexOf(a), j = stf.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
       var rows = items.filter(function (x) { return (d.owner === 'all' || x.owner === d.owner) && (!d.onlyOpen || x.photo !== 'O' || x.review !== 'O'); }).sort(function (a, b) { return a.code - b.code; });
       var sum = ownerList.map(function (o) { var m = items.filter(function (x) { return x.owner === o; }); return { o: o, n: m.length, p: m.filter(function (x) { return x.photo === 'O'; }).length, r: m.filter(function (x) { return x.review === 'O'; }).length }; });
       var late = items.filter(function (x) { return (x.photo !== 'O' && x.photoDue && x.photoDue < tdy) || (x.review !== 'O' && x.reviewDue && x.reviewDue < tdy); }).length;
@@ -56,7 +56,7 @@
         }).join('') + '</ul>' : '<p class="empty" style="margin-top:8px">조건에 맞는 현장이 없어요.</p>') +
         '<details class="fold"' + (edit ? ' open' : '') + '><summary>' + (edit ? '현장 수정하기' : '현장 추가하기') + '</summary><form class="stack" data-form>' +
           '<div class="field"><input type="number" name="code" min="1" step="1" value="' + h(String(edit ? ex.code : mx + 1)) + '" aria-label="코드" placeholder="코드" style="max-width:90px"><input type="text" name="site" maxlength="60" required value="' + h(ex.site) + '" placeholder="현장명" aria-label="현장명" style="min-width:150px">' +
-            '<input type="text" name="owner" maxlength="20" list="reviews-owners" value="' + h(ex.owner) + '" placeholder="담당자" aria-label="담당자" style="min-width:100px"><datalist id="reviews-owners">' + ownerList.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist></div>' +
+            '<select name="owner" aria-label="담당자" style="min-width:110px"><option value="">담당자 미정</option>' + S.staffPlus([ex.owner]).map(function (o) { return '<option value="' + h(o) + '"' + (o === ex.owner ? ' selected' : '') + '>' + h(o) + '</option>'; }).join('') + '</select></div>' +
           '<div class="field small" style="align-items:center"><label class="inline">사진촬영 <select name="photo"><option value="X"' + (ex.photo === 'X' ? ' selected' : '') + '>X</option><option value="O"' + (ex.photo === 'O' ? ' selected' : '') + '>O</option></select></label><input type="date" name="photoDue" value="' + h(ex.photoDue) + '" aria-label="사진촬영 기한" style="min-width:140px"></div>' +
           '<div class="field small" style="align-items:center"><label class="inline">리뷰진행 <select name="review"><option value="X"' + (ex.review === 'X' ? ' selected' : '') + '>X</option><option value="O"' + (ex.review === 'O' ? ' selected' : '') + '>O</option></select></label><input type="date" name="reviewDue" value="' + h(ex.reviewDue) + '" aria-label="리뷰진행 기한" style="min-width:140px"></div>' +
           '<input type="text" name="note" maxlength="120" value="' + h(ex.note) + '" placeholder="비고" aria-label="비고">' +

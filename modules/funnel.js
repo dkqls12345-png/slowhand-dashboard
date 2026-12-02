@@ -5,7 +5,7 @@
  *  · 종합 계약 = 계약완료 & 계약가 1,000만원 이상 / 매칭대비·대면대비 계약률 / 계약금액(확인일=계약완료일 기준)
  *  · 가능 예상 계약수 = 매칭 고객수 × 최근 3개월 종합 매칭 대비 계약률 (계약까지 걸린 달 분포로 M-0 ~ M+3 나눔) */
 (function () {
-  var S = window.SH, openSec = { 0: 1 };
+  var S = window.SH, openSec = { 0: 1 }, editStaff = false;
   function uniq(list, fn) { var m = {}; list.forEach(function (r) { m[(r.phone || ('id' + r.id))] = 1; }); return Object.keys(m).length; }
   function inKeys(s, keys) { return s && keys.indexOf(s.slice(0, 7)) >= 0; }
   var OUT = { '수락대기': 1, '상담거절': 1 };
@@ -62,8 +62,8 @@
     render: function (el, ctx) {
       var h = ctx.h, d = ctx.data, items = S.getLedger(), keys = S.monthsBack(6), cur = keys[keys.length - 1];
       var sel = keys.indexOf(d.month) >= 0 ? d.month : cur, si = keys.indexOf(sel), prevKey = si > 0 ? keys[si - 1] : null;
-      var ownerSet = {}; S.OWNERS.forEach(function (o) { ownerSet[o] = 1; }); items.forEach(function (r) { if (r.owner) ownerSet[r.owner] = 1; });
-      var owners = Object.keys(ownerSet);
+      var staffList = S.staff(), usedOwners = []; items.forEach(function (r) { if (r.owner && usedOwners.indexOf(r.owner) < 0) usedOwners.push(r.owner); });
+      var owners = S.staffPlus(usedOwners);   // 담당자 목록(편집 가능) + 기록에 남아 있는 이름
       var per = {}; keys.forEach(function (k) { per[k] = calc(items, [k], owners); });
       var last3 = calc(items, keys.slice(-3), owners), C = per[sel], P = prevKey ? per[prevKey] : null;
       var SER = { match: ['매칭고객', function (o) { return o.match; }, '명'], progress: ['대면진행', function (o) { return o.progress; }, '명'], won: ['종합 계약(신청일)', function (o) { return o.wholeWon; }, '건'], amt: ['계약액(만원)', function (o) { return Math.round(o.wholeAmt / 10000); }, '만원'] };
@@ -135,9 +135,14 @@
         return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div class="small" style="width:92px;flex:none">' + h(s[0]) + '</div><div style="flex:1;min-width:0;background:#EEF1F5;border-radius:6px;overflow:hidden"><div style="width:' + Math.max(3, s[1] / base * 100) + '%;background:' + (i === 3 ? 'var(--primary-dark)' : 'var(--primary)') + ';color:#fff;font-size:12px;font-weight:800;padding:3px 6px;white-space:nowrap">' + s[1] + '</div></div><div class="small muted" style="width:54px;flex:none;text-align:right">' + (conv == null ? '' : '↓ ' + conv + '%') + '</div></div>';
       }).join('');
 
+
+      var staffPanel = editStaff ? '<div style="border:1px solid #aacfff;background:#F4F9FF;border-radius:10px;padding:10px 12px;margin:8px 0" data-staffpanel><b class="small">담당자 이름 편집</b><p class="small muted" style="margin:2px 0 8px">이름을 고치고 <b>저장</b>을 누르면 상담고객 관리대장·리뷰 체크·미팅룸 예약에 적힌 옛 이름도 함께 바뀌어요. 삭제하면 그 담당자의 기록은 \'담당자 미정\'이 돼요.</p>' +
+        staffList.map(function (nm, i) { var u = S.staffUsage(nm); return '<form class="field" data-staff-rename="' + i + '" style="margin-bottom:6px;align-items:center"><input type="text" name="nm" maxlength="20" value="' + h(nm) + '" aria-label="담당자 이름" style="flex:1;min-width:100px"><button class="btn small primary">저장</button><button type="button" class="btn small danger" data-staff-del="' + i + '">삭제</button><span class="small muted">기록 ' + u.total + '건</span></form>'; }).join('') +
+        '<form class="field" data-staff-add style="margin-top:8px"><input type="text" name="nm" maxlength="20" placeholder="새 담당자 이름" aria-label="새 담당자 이름" style="min-width:120px"><button class="btn small">추가</button></form>' +
+        '<div style="margin-top:6px"><button type="button" class="btn small ghost" data-staff-toggle>닫기</button></div></div>' : '';
       el.innerHTML = '<div data-root>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b class="small">' + mm(sel) + ' 한눈에 <span class="muted">(예시 데이터 기준)</span></b>' +
-          '<select data-month aria-label="월 선택" style="max-width:130px">' + keys.map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+          '<span style="display:flex;gap:6px;align-items:center"><button type="button" class="btn small" data-staff-toggle>' + ctx.icon('edit') + '담당자 이름 편집</button><select data-month aria-label="월 선택" style="max-width:130px">' + keys.map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></span></div>' + staffPanel +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">' +
           tile('매칭고객수', n(C.match) + '<small style="font-size:12px;font-weight:500"> 명</small>', P ? '전월 대비 ' + delta(C.match, P.match) : '&nbsp;') +
           tile('대면상담진행률', h(S.fpct(C.progressRate)), '진행 ' + C.progress + '명') +
@@ -152,7 +157,7 @@
         '<div class="bars" role="img" aria-label="월별 ' + h(sv[0]) + ' 막대 그래프">' + keys.map(function (k, i) {
           return '<div class="bar-col"><div class="bar-val">' + n(vals[i]) + '</div><div class="bar-track"><i class="bar" style="height:' + Math.max(2, vals[i] / max * 100) + '%"></i></div><div class="bar-lab">' + mm(k) + '</div></div>'; }).join('') + '</div>' +
         '<details class="fold" data-sec="0"' + (openSec[0] ? ' open' : '') + '><summary>월별 전체 지표 표 (시트 \'퍼널별 지표\' 구조)</summary>' + table + '</details>' +
-        '<details class="fold" data-sec="1"' + (openSec[1] ? ' open' : '') + '><summary>담당자별 지표 (' + mm(sel) + ')</summary>' + ownerTable + '</details>' +
+        '<details class="fold" data-sec="1"' + (openSec[1] ? ' open' : '') + '><summary>담당자별 지표 (' + mm(sel) + ')</summary><button type="button" class="btn small ghost" data-staff-toggle style="margin-top:4px">' + ctx.icon('edit') + '담당자 이름 편집</button>' + ownerTable + '</details>' +
         '<details class="fold" data-sec="2"' + (openSec[2] ? ' open' : '') + '><summary>가능 예상 계약수</summary>' + fore + '</details>' +
         '<details class="fold" data-sec="3"' + (openSec[3] ? ' open' : '') + '><summary>영업 담당자 대면완료 고객 상태값 관리 (리드타임)</summary>' + leadTable + '</details>' +
         '<details class="fold" data-sec="4"' + (openSec[4] ? ' open' : '') + '><summary>채널별 계약전환율 (신청일 기준)</summary>' + chTable + '</details>' +
@@ -162,6 +167,21 @@
       root.addEventListener('toggle', function (e) { var t = e.target; if (t.dataset && t.dataset.sec) { if (t.open) openSec[t.dataset.sec] = 1; else delete openSec[t.dataset.sec]; } }, true);
       root.querySelector('[data-month]').addEventListener('change', function (e) { d.month = e.target.value; ctx.save(d); });
       root.addEventListener('click', function (e) { var b = e.target.closest('[data-series]'); if (b) { d.series = b.dataset.series; ctx.save(d); } });
+
+      root.addEventListener('click', function (e) {
+        if (e.target.closest('[data-staff-toggle]')) { editStaff = !editStaff; ctx.rerender(); if (editStaff) { var sp = el.querySelector('[data-staffpanel]'); if (sp && sp.scrollIntoView) sp.scrollIntoView({ block: 'center' }); } return; }
+        var b = e.target.closest('[data-staff-del]'); if (!b) return;
+        var nm = staffList[Number(b.dataset.staffDel)], u = S.staffUsage(nm);
+        var msg = u.total ? '"' + nm + '" 담당자로 적힌 기록이 ' + u.total + '건 있어요 (관리대장 ' + u.ledger + ' · 리뷰 체크 ' + u.reviews + ' · 미팅룸 ' + u.rooms + ').\n삭제하면 이 기록들의 담당자가 \'미정\'으로 바뀌어요. 삭제할까요?' : '"' + nm + '" 담당자를 삭제할까요?';
+        if (confirm(msg)) { var r = S.removeStaff(nm); if (!r.ok) ctx.toast(r.msg); else ctx.toast('담당자를 삭제했어요'); }
+      });
+      root.addEventListener('submit', function (e) {
+        var f = e.target; if (!f.matches || !(f.matches('[data-staff-rename]') || f.matches('[data-staff-add]'))) return; e.preventDefault(); e.stopPropagation();
+        var v = f.elements.namedItem('nm').value, r;
+        if (f.matches('[data-staff-add]')) { r = S.addStaff(v); if (r.ok) ctx.toast('담당자를 추가했어요'); }
+        else { r = S.renameStaff(staffList[Number(f.dataset.staffRename)], v); if (r.ok) ctx.toast(r.same ? '바뀐 내용이 없어요' : '이름을 바꿨어요. 다른 모듈에도 반영했어요'); }
+        if (!r.ok) ctx.toast(r.msg);
+      });
       var onChange = function () { ctx.rerender(); };
       window.addEventListener('sh-ledger-changed', onChange);
       ctx.onCleanup(function () { window.removeEventListener('sh-ledger-changed', onChange); });

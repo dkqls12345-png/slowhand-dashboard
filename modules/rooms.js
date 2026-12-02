@@ -18,10 +18,10 @@
 
   function makeDefaults() {
       var t = S.today(), mk = function (n, time, room, who, purpose, memo, dur, cust) { return { id: 0, date: S.addDays(t, n), time: time, dur: dur || 60, room: room, who: who, customer: cust || '', purpose: purpose, memo: memo || '' }; };
-      var items = [mk(0, '10:00', '미팅룸1', '담당자A (예시)', '초도', '', 60, '예시고객 01'), mk(0, '13:00', '미팅룸1', '담당자B (예시)', '견적', '', 60, '예시고객 02'), mk(0, '11:00', '미팅룸2', '담당자C (예시)', '계약', '', 90, '예시고객 03'), mk(0, '14:30', '자재존 A', '담당자A (예시)', '자재', '', 60, '예시고객 01'),
-        mk(1, '11:00', '미팅룸1', '담당자D (예시)', '초도', '', 60, '예시고객 04'), mk(1, '15:00', '미팅룸3', '담당자B (예시)', '견적', '', 60, '예시고객 05'), mk(1, '16:00', '자재존 B', '담당자C (예시)', '자재', '', 60, '예시고객 03'),
-        mk(2, '10:30', '미팅룸2', '담당자A (예시)', '초도', '', 60, '예시고객 06'), mk(2, '14:00', '미팅룸2', '담당자E (예시)', '견적', '', 60, '예시고객 07'), mk(3, '13:00', '미팅룸1', '담당자F (예시)', '계약', '(예시) 계약서 준비', 90, '예시고객 08'), mk(4, '11:00', '매니저님 테이블', '담당자B (예시)', '기타', '', 60, '예시고객 09'),
-        mk(-1, '15:00', '미팅룸3', '담당자D (예시)', '초도', '', 60, '예시고객 10'), mk(-2, '11:00', '미팅룸1', '담당자C (예시)', '견적', '', 60, '예시고객 11')];
+      var items = [mk(0, '10:00', '미팅룸1', '담당자A', '초도', '', 60, '예시고객 01'), mk(0, '13:00', '미팅룸1', '담당자B', '견적', '', 60, '예시고객 02'), mk(0, '11:00', '미팅룸2', '담당자C', '계약', '', 90, '예시고객 03'), mk(0, '14:30', '자재존 A', '담당자A', '자재', '', 60, '예시고객 01'),
+        mk(1, '11:00', '미팅룸1', '담당자D', '초도', '', 60, '예시고객 04'), mk(1, '15:00', '미팅룸3', '담당자B', '견적', '', 60, '예시고객 05'), mk(1, '16:00', '자재존 B', '담당자C', '자재', '', 60, '예시고객 03'),
+        mk(2, '10:30', '미팅룸2', '담당자A', '초도', '', 60, '예시고객 06'), mk(2, '14:00', '미팅룸2', '담당자E', '견적', '', 60, '예시고객 07'), mk(3, '13:00', '미팅룸1', '담당자F', '계약', '(예시) 계약서 준비', 90, '예시고객 08'), mk(4, '11:00', '매니저님 테이블', '담당자B', '기타', '', 60, '예시고객 09'),
+        mk(-1, '15:00', '미팅룸3', '담당자D', '초도', '', 60, '예시고객 10'), mk(-2, '11:00', '미팅룸1', '담당자C', '견적', '', 60, '예시고객 11')];
       items.forEach(function (x, i) { x.id = i + 1; });
       return { sample: true, day: '', purpose: 'all', items: items };
     }
@@ -40,6 +40,7 @@
     render: function (el, ctx) {
       var h = ctx.h, d = ctx.data, items = d.items || [], tdy = ctx.today(), day = d.day || tdy;
       // 예전에 저장된 '예시 그대로' 데이터에는 고객명이 없어요 → 고객명이 든 새 예시로 바꿔요 (직접 입력한 데이터는 그대로 둬요)
+      var staffNow = S.staff(), fixed = false; items.forEach(function (x) { var bn = S.baseName(x.who); if (bn !== x.who && staffNow.indexOf(bn) >= 0) { x.who = bn; fixed = true; } }); if (fixed) ctx.saveQuiet(d);
       if (d.sample && items.length && !items.some(function (x) { return x.customer; })) { d.items = items = makeDefaults().items; ctx.saveQuiet(d); }
       var edit = null; items.forEach(function (x) { if (editingId != null && x.id === editingId) edit = x; });
       var week = []; for (var i = 0; i < 7; i++) week.push(S.addDays(day, i));   // 선택한 날부터 7일 (오늘을 고르면 오늘이 맨 왼쪽)
@@ -57,7 +58,7 @@
             var cell = items.filter(function (x) { return x.room === r && x.date === w && (d.purpose === 'all' || x.purpose === d.purpose); }).sort(function (a, b) { return toMin(a.time) - toMin(b.time); });
             return '<td class="rm-cell ' + (w === tdy ? 'rm-today' : '') + '">' + (cell.length ? cell.map(function (x) {
               var cf = conflictsOf(items, x).length;
-              return '<button type="button" class="rm-chip p-' + h(PCLS[x.purpose] || 'etc') + (cf ? ' conflict' : '') + '" data-edit="' + x.id + '" title="눌러서 수정"><b>' + h(x.time) + '–' + h(hhmm(toMin(x.time) + x.dur)) + '</b><span>' + h(x.who) + '</span>' + (x.customer ? '<span class="rm-cust">' + h(x.customer) + '</span>' : '') + '<em>' + h(x.purpose) + (cf ? ' · 겹침' : '') + '</em></button>';
+              return '<button type="button" class="rm-chip p-' + h(PCLS[x.purpose] || 'etc') + (cf ? ' conflict' : '') + '" data-edit="' + x.id + '" title="눌러서 수정"><b>' + h(x.time) + '–' + h(hhmm(toMin(x.time) + x.dur)) + '</b><span>' + h(x.who || '담당자 미정') + '</span>' + (x.customer ? '<span class="rm-cust">' + h(x.customer) + '</span>' : '') + '<em>' + h(x.purpose) + (cf ? ' · 겹침' : '') + '</em></button>';
             }).join('') : '<span class="rm-empty">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px"><b>' + h(dlabel(day)) + (day === tdy ? ' · 오늘' : '') + '</b><span class="small muted">예약 ' + dayItems.length + '건</span></div>' +
         (conflictN ? '<p class="small check-bad" style="margin:2px 0 6px">⚠ 시간이 겹치는 예약이 있어요 (' + conflictN + '건)</p>' : '') +
@@ -65,7 +66,7 @@
           var list = dayItems.filter(function (x) { return x.room === r; }); if (!list.length) return '';
           return '<div style="margin:6px 0"><div class="small muted" style="font-weight:700">' + h(r) + '</div><ul class="list">' + list.map(function (x) {
             var cf = conflictsOf(items, x).length;
-            return '<li style="align-items:flex-start"><span style="font-weight:800;font-variant-numeric:tabular-nums;min-width:92px;flex:none">' + h(x.time) + '–' + h(hhmm(toMin(x.time) + x.dur)) + '</span><div class="grow"><b>' + h(x.who) + '</b>' + (x.customer ? ' <span class="small">· 고객 ' + h(x.customer) + '</span>' : '') + ' <span class="chip ' + (PTONE[x.purpose] || 'gray') + '">' + h(x.purpose) + '</span>' + (cf ? ' <span class="chip red">시간 겹침</span>' : '') + (x.memo ? '<div class="small muted" style="overflow-wrap:anywhere">' + h(x.memo) + '</div>' : '') + '</div>' +
+            return '<li style="align-items:flex-start"><span style="font-weight:800;font-variant-numeric:tabular-nums;min-width:92px;flex:none">' + h(x.time) + '–' + h(hhmm(toMin(x.time) + x.dur)) + '</span><div class="grow"><b>' + h(x.who || '담당자 미정') + '</b>' + (x.customer ? ' <span class="small">· 고객 ' + h(x.customer) + '</span>' : '') + ' <span class="chip ' + (PTONE[x.purpose] || 'gray') + '">' + h(x.purpose) + '</span>' + (cf ? ' <span class="chip red">시간 겹침</span>' : '') + (x.memo ? '<div class="small muted" style="overflow-wrap:anywhere">' + h(x.memo) + '</div>' : '') + '</div>' +
               '<button class="icon-btn" data-edit="' + x.id + '" aria-label="예약 수정" title="수정">' + ctx.icon('edit') + '</button><button class="icon-btn" data-del="' + x.id + '" aria-label="예약 삭제" title="삭제">' + ctx.icon('trash') + '</button></li>';
           }).join('') + '</ul></div>';
         }).join('') : '<p class="empty" style="margin-top:6px">이 날은 예약이 없어요.</p>') +
@@ -73,7 +74,7 @@
           '<div class="field"><input type="date" name="date" required value="' + h(ex.date) + '" aria-label="날짜" style="min-width:140px"><input type="time" name="time" required value="' + h(ex.time) + '" aria-label="시작 시간" style="min-width:110px">' +
             '<select name="dur" aria-label="이용 시간(분)" style="min-width:90px">' + DUR.map(function (m) { return '<option value="' + m + '"' + (m === ex.dur ? ' selected' : '') + '>' + m + '분</option>'; }).join('') + '</select></div>' +
           '<div class="field"><select name="room" aria-label="공간" style="min-width:130px">' + opt(ROOMS.indexOf(ex.room) < 0 ? ROOMS.concat([ex.room]) : ROOMS, ex.room) + '</select><select name="purpose" aria-label="목적" style="min-width:90px">' + opt(PURPOSE, ex.purpose) + '</select></div>' +
-          '<div class="field"><input type="text" name="who" maxlength="30" required value="' + h(ex.who) + '" placeholder="담당자(예약자) 이름" aria-label="담당자 이름" style="min-width:140px"><input type="text" name="customer" maxlength="30" value="' + h(ex.customer || '') + '" placeholder="고객명 (더미 이름만)" aria-label="고객명" style="min-width:140px"></div><input type="text" name="memo" maxlength="100" value="' + h(ex.memo) + '" placeholder="메모 (선택)" aria-label="메모">' +
+          '<div class="field"><select name="who" required aria-label="담당자" style="min-width:140px"><option value="">담당자 선택</option>' + opt(S.staffPlus([ex.who]), ex.who) + '</select><input type="text" name="customer" maxlength="30" value="' + h(ex.customer || '') + '" placeholder="고객명 (더미 이름만)" aria-label="고객명" style="min-width:140px"></div><input type="text" name="memo" maxlength="100" value="' + h(ex.memo) + '" placeholder="메모 (선택)" aria-label="메모">' +
           '<div class="btn-row" style="justify-content:flex-start"><button class="btn primary small">' + (edit ? '수정 저장' : '예약') + '</button>' + (edit ? '<button type="button" class="btn small ghost" data-cancel>취소</button>' : '') + '</div></form></details>' +
         '<p class="data-note">' + (d.sample ? '지금 보이는 예약자·예약은 <b>(예시) 더미</b>예요. ' : '') + '같은 공간에서 이용 시간이 겹치면 빨간 표시와 확인 창이 떠요. 이 브라우저에만 저장돼요.</p></div>';
 
@@ -93,11 +94,11 @@
       });
       root.querySelector('[data-form]').addEventListener('submit', function (e) {
         e.preventDefault(); e.stopPropagation(); var fm = e.target, g = function (n) { return fm.elements.namedItem(n); };
-        var who = g('who').value.trim(); if (!who) { ctx.toast('예약자를 적어 주세요'); return; }
+        var who = g('who').value; if (!who) { ctx.toast('담당자를 선택해 주세요'); return; }
         var rec = { date: g('date').value, time: g('time').value, dur: Number(g('dur').value) || 60, room: g('room').value, who: who, customer: g('customer').value.trim(), purpose: PURPOSE.indexOf(g('purpose').value) >= 0 ? g('purpose').value : '기타', memo: g('memo').value.trim(), id: edit ? edit.id : -1 };
         if (!rec.date || !rec.time) { ctx.toast('날짜와 시간을 확인해 주세요'); return; }
         var cf = conflictsOf(items, rec);
-        if (cf.length && !confirm('⚠ ' + rec.room + ' ' + cf[0].time + ' 예약(' + cf[0].who + ')과 시간이 겹쳐요. 그래도 저장할까요?')) return;
+        if (cf.length && !confirm('⚠ ' + rec.room + ' ' + cf[0].time + ' 예약(' + (cf[0].who || '담당자 미정') + ')과 시간이 겹쳐요. 그래도 저장할까요?')) return;
         if (edit) { Object.keys(rec).forEach(function (k) { if (k !== 'id') edit[k] = rec[k]; }); editingId = null; }
         else { var id = 0; items.forEach(function (v) { if (v.id > id) id = v.id; }); rec.id = id + 1; items.push(rec); }
         d.day = rec.date; d.sample = false; ctx.save(d);
