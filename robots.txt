@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dkqls12345-png.github.io/slowhand-dashboard/sitemap.xml
